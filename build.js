@@ -80,7 +80,7 @@ async function buildVariant(variant, base, overlay, wabt) {
   const watForParse = wat.replace(/[^\x00-\x7F]/g, ' ');
   let mod;
   try {
-    mod = wabt.parseWat(WAT_NAME, watForParse, {});
+    mod = wabt.parseWat(WAT_NAME, watForParse, { simd: true });
     mod.resolveNames();
     mod.validate();
   } catch (e) {

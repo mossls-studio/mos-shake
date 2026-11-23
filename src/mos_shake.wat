@@ -293,6 +293,7 @@
     (local $Wm1 i32) (local $Hm1 i32) (local $stride i32)
     (local $b i32) (local $c i32) (local $dst i32)
     (local $r f32) (local $g f32) (local $bl f32) (local $al f32)
+    (local $vres v128)
     global.get $W i32.const 1 i32.sub local.set $Wm1
     global.get $H i32.const 1 i32.sub local.set $Hm1
     global.get $W i32.const 4 i32.shl local.set $stride
@@ -355,42 +356,19 @@
                 local.get $iy global.get $W i32.mul local.get $ix i32.add
                 i32.const 4 i32.shl i32.add local.set $b
                 local.get $b local.get $stride i32.add local.set $c
-                local.get $w2 local.get $b f32.load f32.mul
-                local.get $w0 local.get $b f32.load offset=16 f32.mul f32.add
-                local.get $w3 local.get $c f32.load f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=16 f32.mul f32.add
-                local.set $r
-                local.get $w2 local.get $b f32.load offset=4 f32.mul
-                local.get $w0 local.get $b f32.load offset=20 f32.mul f32.add
-                local.get $w3 local.get $c f32.load offset=4 f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=20 f32.mul f32.add
-                local.set $g
-                local.get $w2 local.get $b f32.load offset=8 f32.mul
-                local.get $w0 local.get $b f32.load offset=24 f32.mul f32.add
-                local.get $w3 local.get $c f32.load offset=8 f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=24 f32.mul f32.add
-                local.set $bl
-                local.get $w2 local.get $b f32.load offset=12 f32.mul
-                local.get $w0 local.get $b f32.load offset=28 f32.mul f32.add
-                local.get $w3 local.get $c f32.load offset=12 f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=28 f32.mul f32.add
-                local.set $al
-                    local.get $accum
+                local.get $b v128.load local.get $w2 f32x4.splat f32x4.mul
+                local.get $b v128.load offset=16 local.get $w0 f32x4.splat f32x4.mul f32x4.add
+                local.get $c v128.load local.get $w3 f32x4.splat f32x4.mul f32x4.add
+                local.get $c v128.load offset=16 local.get $w1 f32x4.splat f32x4.mul f32x4.add
+                local.set $vres
+                local.get $accum
                 (if
                   (then
                     local.get $off
-                    local.get $off f32.load local.get $r f32.add f32.store
-                    local.get $off i32.const 4 i32.add
-                    local.get $off i32.const 4 i32.add f32.load local.get $g f32.add f32.store
-                    local.get $off i32.const 8 i32.add
-                    local.get $off i32.const 8 i32.add f32.load local.get $bl f32.add f32.store
-                    local.get $off i32.const 12 i32.add
-                    local.get $off i32.const 12 i32.add f32.load local.get $al f32.add f32.store)
+                    local.get $off v128.load local.get $vres f32x4.add
+                    v128.store)
                   (else
-                    local.get $off local.get $r f32.store
-                    local.get $off i32.const 4 i32.add local.get $g f32.store
-                    local.get $off i32.const 8 i32.add local.get $bl f32.store
-                    local.get $off i32.const 12 i32.add local.get $al f32.store))))
+                    local.get $off local.get $vres v128.store))))
             local.get $x i32.const 1 i32.add local.set $x
             local.get $off i32.const 16 i32.add local.set $off
             local.get $nu global.get $FU f32.add local.set $nu
@@ -408,6 +386,7 @@
     (local $Wm1 i32) (local $Hm1 i32) (local $stride i32)
     (local $b i32) (local $c i32) (local $dst i32)
     (local $r f32) (local $g f32) (local $bl f32) (local $al f32)
+    (local $vres v128)
     global.get $W i32.const 1 i32.sub local.set $Wm1
     global.get $H i32.const 1 i32.sub local.set $Hm1
     global.get $W i32.const 4 i32.shl local.set $stride
@@ -483,42 +462,19 @@
                 local.get $iy global.get $W i32.mul local.get $ix i32.add
                 i32.const 4 i32.shl i32.add local.set $b
                 local.get $b local.get $stride i32.add local.set $c
-                local.get $w2 local.get $b f32.load f32.mul
-                local.get $w0 local.get $b f32.load offset=16 f32.mul f32.add
-                local.get $w3 local.get $c f32.load f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=16 f32.mul f32.add
-                local.set $r
-                local.get $w2 local.get $b f32.load offset=4 f32.mul
-                local.get $w0 local.get $b f32.load offset=20 f32.mul f32.add
-                local.get $w3 local.get $c f32.load offset=4 f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=20 f32.mul f32.add
-                local.set $g
-                local.get $w2 local.get $b f32.load offset=8 f32.mul
-                local.get $w0 local.get $b f32.load offset=24 f32.mul f32.add
-                local.get $w3 local.get $c f32.load offset=8 f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=24 f32.mul f32.add
-                local.set $bl
-                local.get $w2 local.get $b f32.load offset=12 f32.mul
-                local.get $w0 local.get $b f32.load offset=28 f32.mul f32.add
-                local.get $w3 local.get $c f32.load offset=12 f32.mul f32.add
-                local.get $w1 local.get $c f32.load offset=28 f32.mul f32.add
-                local.set $al
-                    local.get $accum
+                local.get $b v128.load local.get $w2 f32x4.splat f32x4.mul
+                local.get $b v128.load offset=16 local.get $w0 f32x4.splat f32x4.mul f32x4.add
+                local.get $c v128.load local.get $w3 f32x4.splat f32x4.mul f32x4.add
+                local.get $c v128.load offset=16 local.get $w1 f32x4.splat f32x4.mul f32x4.add
+                local.set $vres
+                local.get $accum
                 (if
                   (then
                     local.get $off
-                    local.get $off f32.load local.get $r f32.add f32.store
-                    local.get $off i32.const 4 i32.add
-                    local.get $off i32.const 4 i32.add f32.load local.get $g f32.add f32.store
-                    local.get $off i32.const 8 i32.add
-                    local.get $off i32.const 8 i32.add f32.load local.get $bl f32.add f32.store
-                    local.get $off i32.const 12 i32.add
-                    local.get $off i32.const 12 i32.add f32.load local.get $al f32.add f32.store)
+                    local.get $off v128.load local.get $vres f32x4.add
+                    v128.store)
                   (else
-                    local.get $off local.get $r f32.store
-                    local.get $off i32.const 4 i32.add local.get $g f32.store
-                    local.get $off i32.const 8 i32.add local.get $bl f32.store
-                    local.get $off i32.const 12 i32.add local.get $al f32.store))))
+                    local.get $off local.get $vres v128.store))))
             local.get $x i32.const 1 i32.add local.set $x
             local.get $off i32.const 16 i32.add local.set $off
             local.get $nu global.get $FU f32.add local.set $nu
