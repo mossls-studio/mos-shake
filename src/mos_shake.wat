@@ -512,7 +512,7 @@
     local.get $nparams i32.const 7 i32.lt_s i32.or
     (if (then i32.const 1 return))
     ;; ---- parameters (declaration order) ----
-    ;; 0 抖动幅度 | 1 抖动频率(Hz) | 2 抖动平滑度 | 3 抖动的旋转度 | 4 三轴 | 5 运动模糊 | 6 拼贴
+    ;; 0 抖动幅度 | 1 抖动频率(Hz) | 2 抖动平滑度 | 3 抖动的旋转度 | 4 三轴 | 5 运动模糊 | 6 模糊采样数 | 7 拼贴
     local.get $params f64.load f64.const 0 f64.max local.get $scale f64.mul local.set $amp
     local.get $params f64.load offset=8 f64.const 0.02 f64.max f64.const 60 f64.min
     local.set $rate
@@ -521,14 +521,18 @@
     local.get $params f64.load offset=24 f64.const 0 f64.max f64.const 60 f64.min
     f64.const 0.017453292519943295 f64.mul local.set $rot
     local.get $params f64.load offset=40 f64.const 0.5 f64.gt global.set $MB
-    local.get $params f64.load offset=48 f64.const 0.5 f64.gt global.set $TILE
-    ;; 运动模糊采样数（第 8 个参数；宿主仍按 7 个参数调用时用满 8 个）
+    ;; 运动模糊采样数（第 7 个参数）
     i32.const 8 local.set $ns
-    local.get $nparams i32.const 8 i32.ge_s
+    local.get $nparams i32.const 7 i32.ge_s
     (if (then
-      local.get $params f64.load offset=56
+      local.get $params f64.load offset=48
       f64.const 1 f64.max f64.const 8 f64.min
       i32.trunc_f64_s local.set $ns))
+    ;; 拼贴模式（第 8 个参数）
+    i32.const 0 global.set $TILE
+    local.get $nparams i32.const 8 i32.ge_s
+    (if (then
+      local.get $params f64.load offset=56 f64.const 0.5 f64.gt global.set $TILE))
     f64.const 1 local.get $ns f64.convert_i32_s f64.div local.set $inv
     local.get $inv f32.demote_f64 local.set $invf
     ;; 三轴旋转开关: X/Y 用两倍角度（cos 在 1-2 度时根本看不出来），上限 0.75 rad
